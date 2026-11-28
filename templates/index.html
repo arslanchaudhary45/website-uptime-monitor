@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Sites monitored</div><div class="value">{{ stats.sites }}</div></div>
+  <div class="stat"><div class="label">Currently up</div><div class="value green">{{ stats.up }}</div></div>
+  <div class="stat"><div class="label">Currently down</div><div class="value {{ 'red' if stats.down else '' }}">{{ stats.down }}</div></div>
+  <div class="stat"><div class="label">Checks recorded</div><div class="value">{{ stats.checks }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Add a website to monitor</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="name">Display name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. My blog" required>
+      </div>
+      <div class="field" style="flex: 2;">
+        <label for="url">URL</label>
+        <input type="text" id="url" name="url" placeholder="https://example.com" required>
+      </div>
+    </div>
+    <button class="btn" type="submit">Add site</button>
+  </form>
+  <form method="post" action="{{ url_for('check_all') }}" style="margin-top: 12px;">
+    <button class="btn secondary" type="submit">Check all sites now</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Monitored sites</h2>
+  {% if sites %}
+  <table>
+    <thead><tr><th>Site</th><th>Status</th><th class="num">Response</th><th class="num">Uptime</th><th>Last checked</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in sites %}
+      <tr>
+        <td><strong>{{ s.name }}</strong><br><span class="help">{{ s.url }}</span></td>
+        <td>
+          {% if s.last_status is none %}
+          <span class="badge gray">never checked</span>
+          {% elif 200 <= s.last_status < 400 %}
+          <span class="badge green">UP &middot; HTTP {{ s.last_status }}</span>
+          {% else %}
+          <span class="badge red">DOWN{% if s.last_status %} &middot; HTTP {{ s.last_status }}{% endif %}</span>
+          {% if s.last_error %}<br><span class="help">{{ s.last_error }}</span>{% endif %}
+          {% endif %}
+        </td>
+        <td class="num">{{ s.last_ms ~ ' ms' if s.last_ms is not none else '&ndash;' }}</td>
+        <td class="num">{{ s.uptime ~ '%' if s.uptime is not none else '&ndash;' }}</td>
+        <td>{{ s.last_checked or '&ndash;' }}</td>
+        <td>
+          <div class="btn-row">
+            <form class="inline" method="post" action="{{ url_for('check', site_id=s.id) }}">
+              <button class="btn small" type="submit">Check now</button>
+            </form>
+            <a class="btn small secondary" href="{{ url_for('history', site_id=s.id) }}">History</a>
+            <form class="inline" method="post" action="{{ url_for('delete', site_id=s.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Stop monitoring '{{ s.name }}'? Its history is deleted too.">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No sites yet. Add one above — try example.com.</p>
+  {% endif %}
+</div>
+
+{% if history is not none %}
+<div class="card">
+  <h2>Check history — {{ history_site.name }}</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>When</th><th>Status</th><th class="num">HTTP</th><th class="num">Response</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.time }}</td>
+        <td><span class="badge {{ 'green' if h.ok else 'red' }}">{{ 'UP' if h.ok else 'DOWN' }}</span></td>
+        <td class="num">{{ h.status or '&ndash;' }}</td>
+        <td class="num">{{ h.ms }} ms</td>
+        <td>{{ h.error or '&ndash;' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No checks recorded for this site yet.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

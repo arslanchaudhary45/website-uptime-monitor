@@ -1,0 +1,8 @@
+[
+  {"site_id": 1, "time": "2026-11-27T11:00:00", "status": 200, "ok": true, "ms": 120, "error": null},
+  {"site_id": 2, "time": "2026-11-27T11:00:00", "status": 200, "ok": true, "ms": 135, "error": null},
+  {"site_id": 1, "time": "2026-11-27T10:00:00", "status": 200, "ok": true, "ms": 118, "error": null},
+  {"site_id": 2, "time": "2026-11-27T10:00:00", "status": 200, "ok": true, "ms": 141, "error": null},
+  {"site_id": 1, "time": "2026-11-27T09:00:00", "status": 200, "ok": true, "ms": 122, "error": null},
+  {"site_id": 2, "time": "2026-11-27T09:00:00", "status": 200, "ok": true, "ms": 129, "error": null}
+]
